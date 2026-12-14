@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKYDIVERIO – Escolha a Cidade e o Aeródromo</title>
+  <meta name="description" content="Escolha a cidade de destino e acesse a página dedicada com o nome do aeródromo, endereço atualizado e consulta aeronáutica.">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins','Inter',system-ui,-apple-system,sans-serif;background:#f4f7fa;color:#172333;line-height:1.5}
+    a{color:inherit}
+    .topbar{background:#0077b6;color:#fff;padding:12px 20px;box-shadow:0 2px 12px rgba(0,45,75,.16)}
+    .topbar__inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;letter-spacing:.5px}
+    .brand img{height:38px;width:auto;display:block}
+    .topbar__sub{font-size:13px;opacity:.92}
+    .hero{background:linear-gradient(135deg,#092b49 0%,#12628a 100%);color:#fff;padding:44px 20px 48px;text-align:center}
+    .hero__inner{max-width:920px;margin:0 auto}
+    .hero__eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#8edcff;margin-bottom:10px}
+    .hero h1{margin:0 0 12px;font-size:clamp(28px,4.5vw,42px);line-height:1.15}
+    .hero p{margin:0 auto 24px;max-width:740px;font-size:15.5px;color:#e6f4fb}
+    .search-box{max-width:540px;margin:0 auto;position:relative}
+    .search-box input{width:100%;padding:14px 18px;border-radius:12px;border:0;font-size:15px;color:#172333;box-shadow:0 10px 28px rgba(0,0,0,.18);outline:none}
+    .container{max-width:1200px;margin:0 auto;padding:34px 20px 56px}
+    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    .section-head h2{margin:0;font-size:22px;color:#092b49}
+    .section-head p{margin:0;font-size:13.5px;color:#5c6e80}
+    .cities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+    .city-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px rgba(15,35,55,.08);display:flex;flex-direction:column;border:1px solid #e6edf3;transition:transform .2s ease,box-shadow .2s ease}
+    .city-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,35,55,.13)}
+    .city-card__media{position:relative;aspect-ratio:16/9;background:#dbe7f0;overflow:hidden}
+    .city-card__media img{width:100%;height:100%;object-fit:cover;display:block}
+    .city-card__badge{position:absolute;top:12px;left:12px;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.3px}
+    .city-card__oaci{position:absolute;top:12px;right:12px;background:rgba(9,43,73,.88);color:#8edcff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;letter-spacing:.6px}
+    .city-card__body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto}
+    .city-card__index{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#0b6ba3}
+    .city-card__title{margin:0;font-size:20px;color:#172333}
+    .city-card__airport,.city-card__address,.city-card__purpose{margin:0;font-size:13.5px;color:#334556}
+    .city-card__meta{margin-top:auto;padding-top:8px;font-size:12.5px;color:#526578}
+    .city-card__actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+    .btn-primary{flex:1 1 auto;text-align:center;background:#0879a8;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:11px 14px;border-radius:10px;transition:background .15s ease}
+    .btn-primary:hover{background:#065e83}
+    .btn-secondary{background:#eef4f8;color:#172333;text-decoration:none;font-weight:700;font-size:13px;padding:11px 14px;border-radius:10px;border:1px solid #d5e1ea}
+    .btn-secondary:hover{background:#e1ecf3}
+    .table-card{margin-top:44px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 8px 26px rgba(15,35,55,.07);border:1px solid #e6edf3}
+    .table-card h2{margin:0 0 6px;font-size:20px;color:#092b49}
+    .table-card p{margin:0 0 16px;font-size:13.5px;color:#5c6e80}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #e7eef3;vertical-align:top}
+    th{background:#f0f6fa;color:#092b49;font-weight:700;white-space:nowrap}
+    .oaci-pill{display:inline-block;background:#e6f4fb;color:#07577d;font-weight:800;padding:2px 8px;border-radius:6px;font-size:12px}
+    .table-link{color:#0879a8;font-weight:700;text-decoration:none;white-space:nowrap}
+    .table-link:hover{text-decoration:underline}
+    footer{background:#092b49;color:#cfe4f2;text-align:center;padding:24px 16px;font-size:13px}
+    @media(max-width:520px){.cities-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <img src="https://skydiverio.com/wp-content/uploads/elementor/thumbs/logo-skydiverio_128-B-pxutu3yhky93golsedrm2hgjfzdktfmiv3csb2xmv4.png" alt="SKYDIVE RIO">
+        <span>SKYDIVERIO • PORTAL DE CIDADES</span>
+      </a>
+      <span class="topbar__sub">10 cidades com nomes e endereços corrigidos</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero__inner">
+      <span class="hero__eyebrow">Selecione o destino</span>
+      <h1>Escolha qual cidade você quer acessar</h1>
+      <p>Cada cidade abaixo leva para uma página HTML baseada no molde, com o nome do aeródromo, endereço corrigido, finalidade operacional e consulta aeronáutica correspondentes.</p>
+      <div class="search-box">
+        <input type="search" id="city-filter" placeholder="Buscar por cidade, aeroporto, código OACI ou endereço..." aria-label="Buscar cidade ou aeroporto">
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-head">
+      <h2>Cidades disponíveis (10)</h2>
+      <p id="city-count">Mostrando 10 de 10 cidades</p>
+    </div>
+
+    <div class="cities-grid" id="cities-grid">
+      
+        <article class="city-card" data-city="barra da tijuca – rj aeroporto de jacarepaguá – roberto marinho sbjr av. ayrton senna, 2541 – barra da tijuca, rio de janeiro – rj, 22775-002">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2024/05/1.jpg" alt="Barra da Tijuca – RJ – Aeroporto de Jacarepaguá – Roberto Marinho" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Operação regular</span>
+            <span class="city-card__oaci">SBJR</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 01 • RJ</div>
+            <h2 class="city-card__title">Barra da Tijuca – RJ</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto de Jacarepaguá – Roberto Marinho</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. Ayrton Senna, 2541 – Barra da Tijuca, Rio de Janeiro – RJ, 22775-002</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação executiva, privada, helicópteros e apoio offshore.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="barra-da-tijuca-rj.html">Escolher Barra da Tijuca →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. Ayrton Senna, 2541 - Barra da Tijuca, Rio de Janeiro - RJ, 22775-002" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="resende – rj aeroporto de resende sdrs estr. do aeroporto, s/n – resende – rj, 27500-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2024/05/2.jpg" alt="Resende – RJ – Aeroporto de Resende" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Operação regular</span>
+            <span class="city-card__oaci">SDRS</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 02 • RJ</div>
+            <h2 class="city-card__title">Resende – RJ</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto de Resende</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Estr. do Aeroporto, s/n – Resende – RJ, 27500-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação geral, aeronaves particulares, treinamento e operações empresariais.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="resende-rj.html">Escolher Resende →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Estr. do Aeroporto, s/n - Resende - RJ, 27500-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="cabo frio – rj aeroporto internacional de cabo frio sbcb av. henrique terra, s/n – guarani, cabo frio – rj, 28909-800">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_001.jpg" alt="Cabo Frio – RJ – Aeroporto Internacional de Cabo Frio" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Alternativa regular</span>
+            <span class="city-card__oaci">SBCB</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 03 • RJ</div>
+            <h2 class="city-card__title">Cabo Frio – RJ</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto Internacional de Cabo Frio</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. Henrique Terra, s/n – Guarani, Cabo Frio – RJ, 28909-800</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Alternativa principal e regular da região de Cabo Frio (substitui o Fly Lagos – SNFL, que apresentava restrição de pousos e acesso não confirmado).</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="cabo-frio-rj.html">Escolher Cabo Frio →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. Henrique Terra, s/n - Guarani, Cabo Frio - RJ, 28909-800" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="arraial do cabo – rj aeroporto umberto modiano – búzios ssbz av. umberto modiano, s/n, lote 13 – golfe, armação dos búzios – rj, 28958-100">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_002.jpg" alt="Arraial do Cabo – RJ – Aeroporto Umberto Modiano – Búzios" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Apoio regional</span>
+            <span class="city-card__oaci">SSBZ</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 04 • RJ</div>
+            <h2 class="city-card__title">Arraial do Cabo – RJ</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto Umberto Modiano – Búzios</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. Umberto Modiano, s/n, Lote 13 – Golfe, Armação dos Búzios – RJ, 28958-100</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação geral, executiva e táxi-aéreo; principal aeródromo regional de apoio para Arraial do Cabo e Búzios.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="arraial-do-cabo-rj.html">Escolher Arraial do Cabo →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. Umberto Modiano, s/n, Lote 13 - Golfe, Armação dos Búzios - RJ, 28958-100" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="balneário camboriú – sc campo dos comandantes – balneário camboriú / itajaí sijy rua vergílio cadore, 3905 – campeche, itajaí – sc, 88318-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_003.jpg" alt="Balneário Camboriú – SC – Campo dos Comandantes – Balneário Camboriú / Itajaí" loading="lazy">
+            <span class="city-card__badge" style="background:#b45309;">Confirmar operação</span>
+            <span class="city-card__oaci">SIJY</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 05 • SC</div>
+            <h2 class="city-card__title">Balneário Camboriú – SC</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Campo dos Comandantes – Balneário Camboriú / Itajaí</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Rua Vergílio Cadore, 3905 – Campeche, Itajaí – SC, 88318-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aeródromo particular e aviação geral na região de Balneário Camboriú/Itajaí; confirmar disponibilidade operacional para operações executivas.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> Consultar ANAC / DECEA</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="balneario-camboriu-sc.html">Escolher Balneário Camboriú →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Rua Vergílio Cadore, 3905 - Campeche, Itajaí - SC, 88318-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="gramado – rs aeroporto de canela – gramado / canela sscn av. josé luiz corrêa pinto, 1000 – são josé, canela – rs, 95680-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_004.jpg" alt="Gramado – RS – Aeroporto de Canela – Gramado / Canela" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Operação regular</span>
+            <span class="city-card__oaci">SSCN</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 06 • RS</div>
+            <h2 class="city-card__title">Gramado – RS</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto de Canela – Gramado / Canela</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. José Luiz Corrêa Pinto, 1000 – São José, Canela – RS, 95680-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação geral, aeronaves particulares, executivas e treinamento na Região das Hortênsias (Gramado/Canela).</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="gramado-rs.html">Escolher Gramado →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. José Luiz Corrêa Pinto, 1000 - São José, Canela - RS, 95680-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="jericoacoara – ce campo de aviação de jericoacoara – jerileve si6s av. herrera gimenez, 203 – jijoca de jericoacoara – ce, 62598-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_005.jpg" alt="Jericoacoara – CE – Campo de Aviação de Jericoacoara – Jerileve" loading="lazy">
+            <span class="city-card__badge" style="background:#b45309;">Sujeito a autorização</span>
+            <span class="city-card__oaci">SI6S</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 07 • CE</div>
+            <h2 class="city-card__title">Jericoacoara – CE</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Campo de Aviação de Jericoacoara – Jerileve</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. Herrera Gimenez, 203 – Jijoca de Jericoacoara – CE, 62598-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação privada, aeronaves leves e operações autorizadas na região de Jericoacoara (confirmar registro/autorização do proprietário).</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> Portaria ANAC de registro</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="jericoacoara-ce.html">Escolher Jericoacoara →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. Herrera Gimenez, 203 - Jijoca de Jericoacoara - CE, 62598-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="foz do iguaçu – pr aeródromo estância hércules – foz do iguaçu ssfe rua ângela aparecida andrade, 97 – porto belo, foz do iguaçu – pr, 85867-500">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_006.jpg" alt="Foz do Iguaçu – PR – Aeródromo Estância Hércules – Foz do Iguaçu" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Operação privada/executiva</span>
+            <span class="city-card__oaci">SSFE</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 08 • PR</div>
+            <h2 class="city-card__title">Foz do Iguaçu – PR</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeródromo Estância Hércules – Foz do Iguaçu</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Rua Ângela Aparecida Andrade, 97 – Porto Belo, Foz do Iguaçu – PR, 85867-500</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação privada e executiva, táxi-aéreo e apoio em solo em Foz do Iguaçu.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="foz-do-iguacu-pr.html">Escolher Foz do Iguaçu →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Rua Ângela Aparecida Andrade, 97 - Porto Belo, Foz do Iguaçu - PR, 85867-500" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="ubatuba – sp aeroporto de ubatuba – gastão madeira sdub rua gastão madeira, s/n – centro, ubatuba – sp, 11680-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_007.jpg" alt="Ubatuba – SP – Aeroporto de Ubatuba – Gastão Madeira" loading="lazy">
+            <span class="city-card__badge" style="background:#15803d;">Operação regular</span>
+            <span class="city-card__oaci">SDUB</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 09 • SP</div>
+            <h2 class="city-card__title">Ubatuba – SP</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Aeroporto de Ubatuba – Gastão Madeira</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Rua Gastão Madeira, s/n – Centro, Ubatuba – SP, 11680-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Aviação geral, executiva, táxi-aéreo, helicópteros e operações aéreas em Ubatuba.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> DECEA / AISWEB</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="ubatuba-sp.html">Escolher Ubatuba →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Rua Gastão Madeira, s/n - Centro, Ubatuba - SP, 11680-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+        <article class="city-card" data-city="ilhabela – sp heliponto jorge maroum – ilhabela sjdo av. princesa isabel, 2259 – barra velha, ilhabela – sp, 11630-000">
+          <div class="city-card__media">
+            <img src="https://skydiverio.com/wp-content/uploads/2022/11/skydiverio-experiencia-galeria_008.jpg" alt="Ilhabela – SP – Heliponto Jorge Maroum – Ilhabela" loading="lazy">
+            <span class="city-card__badge" style="background:#b45309;">Helicópteros / Transfer</span>
+            <span class="city-card__oaci">SJDO</span>
+          </div>
+          <div class="city-card__body">
+            <div class="city-card__index">Destino 10 • SP</div>
+            <h2 class="city-card__title">Ilhabela – SP</h2>
+            <p class="city-card__airport"><strong>Aeródromo:</strong> Heliponto Jorge Maroum – Ilhabela</p>
+            <p class="city-card__address"><strong>Endereço:</strong> Av. Princesa Isabel, 2259 – Barra Velha, Ilhabela – SP, 11630-000</p>
+            <p class="city-card__purpose"><strong>Finalidade:</strong> Operações de helicópteros, transfer privado e operações autorizadas em Ilhabela.</p>
+            <div class="city-card__meta">
+              <span><strong>Consulta:</strong> Consultar ANAC</span>
+            </div>
+            <div class="city-card__actions">
+              <a class="btn-primary" href="ilhabela-sp.html">Escolher Ilhabela →</a>
+              <a class="btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Av. Princesa Isabel, 2259 - Barra Velha, Ilhabela - SP, 11630-000" target="_blank" rel="noopener noreferrer">Mapa</a>
+            </div>
+          </div>
+        </article>
+        
+    </div>
+
+    <section class="table-card" aria-label="Tabela resumo por cidade">
+      <h2>Resumo completo por cidade</h2>
+      <p>Referência rápida com aeroporto/aeródromo, endereço corrigido, finalidade, código OACI e link direto para a página da cidade.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cidade de destino</th>
+              <th>Aeroporto / aeródromo</th>
+              <th>Endereço corrigido</th>
+              <th>Finalidade</th>
+              <th>OACI</th>
+              <th>Consulta</th>
+              <th>Página</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td><strong>Barra da Tijuca – RJ</strong></td>
+          <td>Aeroporto de Jacarepaguá – Roberto Marinho</td>
+          <td>Av. Ayrton Senna, 2541 – Barra da Tijuca, Rio de Janeiro – RJ, 22775-002</td>
+          <td>Aviação executiva, privada, helicópteros e apoio offshore.</td>
+          <td><span class="oaci-pill">SBJR</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="barra-da-tijuca-rj.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Resende – RJ</strong></td>
+          <td>Aeroporto de Resende</td>
+          <td>Estr. do Aeroporto, s/n – Resende – RJ, 27500-000</td>
+          <td>Aviação geral, aeronaves particulares, treinamento e operações empresariais.</td>
+          <td><span class="oaci-pill">SDRS</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="resende-rj.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Cabo Frio – RJ</strong></td>
+          <td>Aeroporto Internacional de Cabo Frio</td>
+          <td>Av. Henrique Terra, s/n – Guarani, Cabo Frio – RJ, 28909-800</td>
+          <td>Alternativa principal e regular da região de Cabo Frio (substitui o Fly Lagos – SNFL, que apresentava restrição de pousos e acesso não confirmado).</td>
+          <td><span class="oaci-pill">SBCB</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="cabo-frio-rj.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Arraial do Cabo – RJ</strong></td>
+          <td>Aeroporto Umberto Modiano – Búzios</td>
+          <td>Av. Umberto Modiano, s/n, Lote 13 – Golfe, Armação dos Búzios – RJ, 28958-100</td>
+          <td>Aviação geral, executiva e táxi-aéreo; principal aeródromo regional de apoio para Arraial do Cabo e Búzios.</td>
+          <td><span class="oaci-pill">SSBZ</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="arraial-do-cabo-rj.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Balneário Camboriú – SC</strong></td>
+          <td>Campo dos Comandantes – Balneário Camboriú / Itajaí</td>
+          <td>Rua Vergílio Cadore, 3905 – Campeche, Itajaí – SC, 88318-000</td>
+          <td>Aeródromo particular e aviação geral na região de Balneário Camboriú/Itajaí; confirmar disponibilidade operacional para operações executivas.</td>
+          <td><span class="oaci-pill">SIJY</span></td>
+          <td>Consultar ANAC / DECEA</td>
+          <td><a class="table-link" href="balneario-camboriu-sc.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Gramado – RS</strong></td>
+          <td>Aeroporto de Canela – Gramado / Canela</td>
+          <td>Av. José Luiz Corrêa Pinto, 1000 – São José, Canela – RS, 95680-000</td>
+          <td>Aviação geral, aeronaves particulares, executivas e treinamento na Região das Hortênsias (Gramado/Canela).</td>
+          <td><span class="oaci-pill">SSCN</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="gramado-rs.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Jericoacoara – CE</strong></td>
+          <td>Campo de Aviação de Jericoacoara – Jerileve</td>
+          <td>Av. Herrera Gimenez, 203 – Jijoca de Jericoacoara – CE, 62598-000</td>
+          <td>Aviação privada, aeronaves leves e operações autorizadas na região de Jericoacoara (confirmar registro/autorização do proprietário).</td>
+          <td><span class="oaci-pill">SI6S</span></td>
+          <td>Portaria ANAC de registro</td>
+          <td><a class="table-link" href="jericoacoara-ce.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Foz do Iguaçu – PR</strong></td>
+          <td>Aeródromo Estância Hércules – Foz do Iguaçu</td>
+          <td>Rua Ângela Aparecida Andrade, 97 – Porto Belo, Foz do Iguaçu – PR, 85867-500</td>
+          <td>Aviação privada e executiva, táxi-aéreo e apoio em solo em Foz do Iguaçu.</td>
+          <td><span class="oaci-pill">SSFE</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="foz-do-iguacu-pr.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Ubatuba – SP</strong></td>
+          <td>Aeroporto de Ubatuba – Gastão Madeira</td>
+          <td>Rua Gastão Madeira, s/n – Centro, Ubatuba – SP, 11680-000</td>
+          <td>Aviação geral, executiva, táxi-aéreo, helicópteros e operações aéreas em Ubatuba.</td>
+          <td><span class="oaci-pill">SDUB</span></td>
+          <td>DECEA / AISWEB</td>
+          <td><a class="table-link" href="ubatuba-sp.html">Abrir página</a></td>
+        </tr>
+        
+        <tr>
+          <td><strong>Ilhabela – SP</strong></td>
+          <td>Heliponto Jorge Maroum – Ilhabela</td>
+          <td>Av. Princesa Isabel, 2259 – Barra Velha, Ilhabela – SP, 11630-000</td>
+          <td>Operações de helicópteros, transfer privado e operações autorizadas em Ilhabela.</td>
+          <td><span class="oaci-pill">SJDO</span></td>
+          <td>Consultar ANAC</td>
+          <td><a class="table-link" href="ilhabela-sp.html">Abrir página</a></td>
+        </tr>
+        
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Skydive Rio • Portal de Destinos e Aeródromos — Cada cidade abre sua página HTML dedicada.
+  </footer>
+
+  <script>
+    (function(){
+      const input = document.getElementById('city-filter');
+      const cards = [...document.querySelectorAll('.city-card')];
+      const countEl = document.getElementById('city-count');
+      if (!input) return;
+      input.addEventListener('input', function(){
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const hay = card.getAttribute('data-city') || '';
+          const match = !q || hay.includes(q);
+          card.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        countEl.textContent = 'Mostrando ' + visible + ' de ' + cards.length + ' cidades';
+      });
+    })();
+  </script>
+</body>
+</html>
